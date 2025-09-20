@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 
-main() {
+saludo() {
     # saludo es una aplicación que permite imprimir
     # un saludo de bienvenida o de despedida
     # 
     # Comandos:
     # - bienvenida
     # - despedida
-    main_args $@
+    saludo_args $@
 }
 
 bienvenida() {
@@ -18,7 +18,7 @@ bienvenida() {
     local name
     bienvenida_args $@
     name=${name:-World}
-    echo "Hello $name!"
+    echo "Hello $name! ($env_char)"
 }
 
 despedida() {
@@ -29,10 +29,9 @@ despedida() {
 print-help() {
     local func_name realpath line_func help_start help_line
     func_name=$1
-    display_name=$func_name
-    
     # Get absolute path for calling function's file
     realpath=$(realpath ${BASH_SOURCE[0]})
+    [[ $func_name == "main" ]] && realpath=$(realpath ${BASH_SOURCE[2]})
     # Get function's definition line number
     line_func=$(grep -n "${func_name}()" $realpath | cut -d ':' -f1)
     # echo "line_func=$line_func"
@@ -52,8 +51,8 @@ print-help() {
         help_line=$match
     done
 
-    [[ $func_name == "main" ]] && display_name=$APPNAME
-    echo "Help for '${display_name}':"
+    # [[ $func_name == "main" ]] && display_name=$APPNAME
+    echo "Help for '${func_name}':"
     tail -n +$((line_func+docstring[0])) $realpath | head -n $((help_ends-docstring[0]+1)) | sed -e 's/#//' ## Usando `docstring[0]` eliminamos posibles líneas en blanco antes del bloque de documentación
 }
 
@@ -79,7 +78,7 @@ bienvenida_args() {
     done  
 }
 
-main_args() {
+saludo_args() {
     # saludo_args solo puede tener subcomandos o --help
     local arg cmd
     if [[ $# -eq 0 ]]; then
@@ -109,5 +108,9 @@ main_args() {
 }
 
 # This is not the help you are looking for
-APPNAME='saludo'
-main $@
+# APPNAME='saludo'
+# main $@
+
+if [[ "${BASH_SOURCE[0]}" -ef $0 ]]; then
+    saludo $@
+fi
