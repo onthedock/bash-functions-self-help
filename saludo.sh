@@ -111,6 +111,6 @@ saludo_args() {
 # APPNAME='saludo'
 # main $@
 
-if [[ "${BASH_SOURCE[0]}" -ef $0 ]]; then
+if [[ "${BASH_SOURCE[0]}" -ef $0 ]]; then # https://unix.stackexchange.com/a/424495
     saludo $@
 fi
